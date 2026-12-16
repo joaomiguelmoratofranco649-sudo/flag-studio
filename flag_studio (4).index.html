@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FLAG STUDIO — Editor de bandeiras</title>
+<style>
+:root{--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263a55;--text:#eef5ff;--muted:#9eb0c8;--blue:#3d8bff;--cyan:#39c6e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#18365b 0%,#0a1525 48%,#060d18 100%);color:var(--text);font:14px/1.45 Inter,system-ui,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#1a2b43;color:var(--text);padding:9px 11px;border-radius:10px;transition:background .16s,border-color .16s,transform .16s}button:hover{border-color:var(--blue);background:#203957;transform:translateY(-1px)}button.primary{background:var(--blue);border-color:var(--blue);color:white;font-weight:700}button.danger{color:#ffb3b3}.app{min-height:100vh;display:flex;flex-direction:column}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(9,20,36,.92);backdrop-filter:blur(14px);gap:12px;box-shadow:0 8px 30px #0003}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:1.5px}.logo{width:32px;height:26px;border-radius:5px;background:linear-gradient(180deg,#f7f9ff 0 33%,#2479ed 33% 66%,#ef4e65 66%);box-shadow:0 0 20px #3d8bff55}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px;font-weight:600}
+.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.workspace{display:grid;grid-template-columns:245px minmax(300px,1fr) 250px;gap:12px;padding:12px;flex:1;min-height:0}
+.panel{background:linear-gradient(160deg,rgba(20,36,58,.97),rgba(12,25,42,.97));border:1px solid #2c4564;border-radius:16px;padding:15px;box-shadow:0 12px 34px #0002;min-width:0}.panel h3{font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:#b8c9df;margin:2px 0 12px}.section{padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}.section:last-child{border:0;margin:0;padding:0}
+.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.toolgrid button{font-size:12px;min-height:42px;background:#142943;border-color:#294665}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0;color:var(--muted);font-size:12px}.field input,.field select{width:100%;background:#091525;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0}.field input[type=color]{height:38px;padding:3px}.field input[type=range]{padding:0;accent-color:var(--blue)}
+.stage{display:flex;flex-direction:column;min-width:0;gap:10px}.stagebar{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;gap:8px}.canvaswrap{flex:1;min-height:350px;border:1px solid var(--line);border-radius:16px;background-color:#0c192a;background-image:radial-gradient(#263b56 1px,transparent 1px);background-size:18px 18px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:22px;position:relative}
+canvas{display:block;max-width:100%;max-height:100%;width:min(100%,850px);height:auto;aspect-ratio:3/2;box-shadow:0 18px 60px #0008;touch-action:none;cursor:crosshair}
+.hint{font-size:11px;color:var(--muted);text-align:center}.presetrow{display:flex;gap:7px;flex-wrap:wrap}.preset{width:56px;height:37px;padding:0;overflow:hidden;border-radius:6px}.preset canvas{width:100%;height:100%;box-shadow:none}
+.layerlist{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto}.layer{display:flex;align-items:center;gap:7px;padding:8px;background:linear-gradient(90deg,#0b192b,#10233a);border:1px solid #223a57;border-radius:10px;font-size:12px}.layer.active{border-color:var(--blue);background:#152b47}.layer span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.swatch{width:15px;height:15px;border-radius:4px;border:1px solid #ffffff55;flex:none}.mini-actions{display:flex;gap:5px}.mini-actions button{padding:5px 7px;font-size:11px}
+.status{padding:8px 13px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);display:flex;justify-content:space-between}
+.mobiletools{display:none}
+@media(max-width:950px){.workspace{grid-template-columns:210px minmax(0,1fr)}.rightpanel{grid-column:1/-1}.rightpanel .layerlist{max-height:130px}}
+@media(max-width:650px){header{height:auto;min-height:58px;padding:10px;align-items:flex-start}.brand{font-size:13px}.actions button{padding:7px;font-size:11px}.workspace{display:flex;flex-direction:column;padding:8px}.leftpanel{order:2}.stage{order:1;min-height:390px}.rightpanel{order:3}.canvaswrap{min-height:260px;padding:12px}.panel{padding:11px}.toolgrid{grid-template-columns:repeat(3,1fr)}.toolgrid button{padding:7px 4px;font-size:11px}.stagebar{font-size:11px}.rightpanel .layerlist{max-height:180px}.status{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo"></div><div>FLAG STUDIO<small>CREATE YOUR OWN FLAG</small></div></div>
+ <div class="actions">
+  <button id="newBtn">＋ Novo</button><button id="undoBtn">↶</button><button id="redoBtn">↷</button><button id="saveBtn">Salvar</button><button id="pngBtn" class="primary">Exportar PNG</button>
+ </div>
+</header>
+<main class="workspace">
+<aside class="panel leftpanel">
+ <div class="section"><h3>Biblioteca de elementos</h3>
+  <p style="color:var(--muted);font-size:11px;margin:-5px 0 10px">Adicione um elemento por vez. Cada peça tem sua própria cor, tamanho e posição.</p>
+  <div class="toolgrid">
+   <button data-add="rect">▰ Retângulo</button><button data-add="hstripe">━ Listra</button>
+   <button data-add="vstripe">┃ Listra vertical</button><button data-add="diagonal">◩ Diagonal</button>
+   <button data-add="circle">● Círculo</button><button data-add="ring">◎ Anel</button>
+   <button data-add="star">★ Estrela</button><button data-add="triangle">▲ Triângulo</button>
+   <button data-add="diamond">◆ Losango</button><button data-add="hexagon">⬡ Hexágono</button>
+   <button data-add="cross">✚ Cruz</button><button data-add="moon">☾ Lua</button>
+   <button data-add="sun">☼ Sol</button><button data-add="heart">♥ Coração</button>
+   <button data-add="wave">〰 Onda</button><button data-add="text">T Texto</button>
+  </div>
+ </div>
+ <div class="section"><h3>Aparência do elemento</h3>
+  <label class="field">Cor <input id="color" type="color" value="#ffffff"></label>
+  <label class="field">Tamanho <input id="size" type="range" min="20" max="500" value="180"></label>
+  <label class="field">Rotação <input id="rotation" type="range" min="-180" max="180" value="0"></label>
+  <label class="field">Texto <input id="textValue" type="text" value="Minha bandeira" maxlength="32"></label>
+  <div class="toolgrid"><button id="applyBtn">Aplicar</button><button id="duplicateBtn">Duplicar</button><button id="deleteBtn" class="danger">Excluir</button><button id="frontBtn">Trazer frente</button></div>
+ </div>
+ <div class="section"><h3>Fundo da bandeira</h3><label class="field">Cor de fundo <input id="bgColor" type="color" value="#ffffff"></label><label class="field">Proporção
+ <select id="ratio"><option value="3:2">3:2 — Clássica</option><option value="2:1">2:1 — Larga</option><option value="1:1">1:1 — Quadrada</option><option value="4:3">4:3</option><option value="16:9">16:9</option></select></label></div>
+ <div class="section"><h3>Fundos rápidos</h3><div class="presetrow">
+  <button class="preset" data-preset="tricolor" title="Tricolor" style="background:linear-gradient(#e9edf5 0 33%,#2775dc 33% 66%,#d94455 66%)"></button>
+  <button class="preset" data-preset="vertical" title="Três faixas" style="background:linear-gradient(90deg,#2368bd 0 33%,#f4f4f4 33% 66%,#e34c4c 66%)"></button>
+  <button class="preset" data-preset="sun" title="Sol" style="background:radial-gradient(circle,#f7d34a 0 17%,transparent 18%),linear-gradient(#197a54 0 100%)"></button>
+  <button class="preset" data-preset="cross" title="Cruz" style="background:linear-gradient(90deg,transparent 42%,#fff 42% 58%,transparent 58%),linear-gradient(transparent 40%,#fff 40% 60%,transparent 60%),#c43c4b"></button>
+ </div></div>
+</aside>
+<section class="stage">
+ <div class="stagebar"><span>ÁREA DE EDIÇÃO <b id="dimensions">900 × 600</b></span><span>Arraste os elementos para mover • Exportação em alta resolução</span></div>
+ <div class="canvaswrap"><canvas id="flag" width="900" height="600"></canvas></div>
+ <div class="hint">Adicione formas individuais, escolha uma cor para cada peça e monte sua bandeira do seu jeito. Arraste, escale e gire.</div>
+</section>
+<aside class="panel rightpanel">
+ <div class="section"><h3>Camadas</h3><div class="layerlist" id="layers"></div><div class="mini-actions" style="margin-top:9px"><button id="downBtn">Enviar para trás</button><button id="frontBtn2">Trazer para frente</button></div></div>
+ <div class="section"><h3>Projeto</h3><div class="field">Nome do projeto<input id="projectName" value="Minha primeira bandeira"></div><div class="toolgrid"><button id="loadBtn">Abrir salvo</button><button id="jpgBtn">Exportar JPG</button></div><p style="color:var(--muted);font-size:11px">Seus projetos ficam salvos neste navegador. Exporte uma imagem para compartilhar.</p></div>
+ <div class="section"><h3>Dica</h3><p style="color:var(--muted);font-size:12px;margin:0">Combine cores, formas e símbolos para criar a identidade de um país fictício. Use a biblioteca como no Canva: cada forma é independente, sem copiar bandeiras prontas. Escolha uma cor para cada elemento.</p></div>
+</aside>
+</main>
+<footer class="status"><span id="status">Pronto para criar.</span><span>FLAG STUDIO • Editor local</span></footer>
+</div>
+<script>
+const canvas=document.getElementById('flag'),ctx=canvas.getContext('2d');
+let bg='#ffffff',objects=[],selected=-1,history=[],future=[],drag=null;
+const $=id=>document.getElementById(id);
+function snapshot(){history.push(JSON.stringify({bg,objects}));if(history.length>60)history.shift();future=[]}
+function restore(s){let d=JSON.parse(s);bg=d.bg;objects=d.objects;selected=-1;sync();draw()}
+function sync(){ $('bgColor').value=bg; $('layers').innerHTML='';objects.forEach((o,i)=>{let el=document.createElement('div');el.className='layer'+(i===selected?' active':'');let sw=document.createElement('i');sw.className='swatch';sw.style.background=o.color;let sp=document.createElement('span');sp.textContent=(i+1)+'. '+o.type+(o.type==='text'?' — '+o.text:'');el.append(sw,sp);el.onclick=()=>{selected=i;sync();draw();loadControls()};$('layers').prepend(el)});$('status').textContent=selected>=0?'Selecionado: '+objects[selected].type:'Pronto para criar.'}
+function draw(target=ctx,scale=1){target.clearRect(0,0,canvas.width*scale,canvas.height*scale);target.fillStyle=bg;target.fillRect(0,0,canvas.width*scale,canvas.height*scale);
+ objects.forEach((o,i)=>{target.save();target.translate(o.x*scale,o.y*scale);target.rotate((o.rot||0)*Math.PI/180);target.fillStyle=o.color;let w=o.w*scale,h=o.h*scale;
+ switch(o.type){
+ case'hstripe':target.fillRect(-w/2,-h/2,w,h);break;
+ case'vstripe':target.fillRect(-w/2,-h/2,w,h);break;
+ case'rect':target.fillRect(-w/2,-h/2,w,h);break;
+ case'diagonal':target.beginPath();target.moveTo(-w/2,-h/2);target.lineTo(w/2,-h/2);target.lineTo(-w/2,h/2);target.closePath();target.fill();break;
+ case'circle':target.beginPath();target.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);target.fill();break;
+ case'triangle':target.beginPath();target.moveTo(0,-h/2);target.lineTo(w/2,h/2);target.lineTo(-w/2,h/2);target.closePath();target.fill();break;
+ case'star':{let r=w/2,ri=r*.42;target.beginPath();for(let k=0;k<10;k++){let a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*0+ri:r;target.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}target.closePath();target.fill();break}
+ case'cross':target.fillRect(-w*.16,-h/2,w*.32,h);target.fillRect(-w/2,-h*.16,w,h*.32);break;
+ case'diamond':target.beginPath();target.moveTo(0,-h/2);target.lineTo(w/2,0);target.lineTo(0,h/2);target.lineTo(-w/2,0);target.closePath();target.fill();break;
+ case'hexagon':target.beginPath();for(let k=0;k<6;k++){let a=-Math.PI/2+k*Math.PI/3;target.lineTo(Math.cos(a)*w/2,Math.sin(a)*h/2)}target.closePath();target.fill();break;
+ case'ring':target.beginPath();target.ellipse(0,0,w/2,h/2,0,0,Math.PI*2);target.ellipse(0,0,w*.34,h*.34,0,0,Math.PI*2,true);target.fill('evenodd');break;
+ case'moon':target.beginPath();target.arc(-w*.08,0,h*.48,0,Math.PI*2);target.arc(w*.18,-h*.16,h*.43,0,Math.PI*2,true);target.fill();break;
+ case'sun':target.beginPath();for(let k=0;k<24;k++){let a=-Math.PI/2+k*Math.PI/12,r=k%2?w*.34:w*.5;target.lineTo(Math.cos(a)*r,Math.sin(a)*r)}target.closePath();target.fill();break;
+ case'heart':target.beginPath();target.moveTo(0,h*.42);target.bezierCurveTo(-w*.65,-h*.02,-w*.48,-h*.52,-w*.18,-h*.42);target.bezierCurveTo(-w*.04,-h*.38,0,-h*.22,0,-h*.18);target.bezierCurveTo(0,-h*.22,w*.04,-h*.38,w*.18,-h*.42);target.bezierCurveTo(w*.48,-h*.52,w*.65,-h*.02,0,h*.42);target.fill();break;
+ case'wave':target.beginPath();target.moveTo(-w/2,-h*.15);target.bezierCurveTo(-w*.2,-h*.65,w*.0,h*.35,w/2,-h*.15);target.lineTo(w/2,h*.2);target.bezierCurveTo(w*.0,h*.7,-w*.2,-h*.3,-w/2,h*.2);target.closePath();target.fill();break;
+ case'text':target.font=`bold ${Math.max(12,h*.55)}px Arial`;target.textAlign='center';target.textBaseline='middle';target.fillText(o.text||'Texto',0,0,w);break;
+ }
+ if(i===selected){target.strokeStyle='#32a5ff';target.lineWidth=2*scale;target.setLineDash([7*scale,5*scale]);target.strokeRect(-w/2-4*scale,-h/2-4*scale,w+8*scale,h+8*scale);target.setLineDash([]);target.fillStyle='#fff';target.strokeStyle='#1677e8';target.beginPath();target.arc(w/2,h/2,7*scale,0,Math.PI*2);target.fill();target.stroke();target.beginPath();target.moveTo(0,-h/2-4*scale);target.lineTo(0,-h/2-28*scale);target.stroke();target.beginPath();target.arc(0,-h/2-30*scale,7*scale,0,Math.PI*2);target.fill();target.stroke()}
+ target.restore()});}
+function add(type){snapshot();let o={type,x:canvas.width/2,y:canvas.height/2,w:220,h:130,color:$('color').value,rot:0,text:$('textValue').value};if(type==='hstripe'){o.w=260;o.h=24}if(type==='vstripe'){o.w=24;o.h=220}if(type==='rect'){o.w=220;o.h=110}if(type==='star'||type==='sun'){o.w=125;o.h=125}if(type==='circle'||type==='ring'){o.w=125;o.h=125}if(type==='text'){o.w=320;o.h=80}objects.push(o);selected=objects.length-1;sync();draw();loadControls()}
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(b.dataset.add));
+function loadControls(){if(selected<0)return;let o=objects[selected];$('color').value=o.color;$('size').value=Math.max(20,o.w);$('rotation').value=o.rot||0;$('textValue').value=o.text||''}
+function apply(){if(selected<0)return;snapshot();let o=objects[selected];o.color=$('color').value;o.w=Number($('size').value);o.rot=Number($('rotation').value);if(o.type==='text')o.text=$('textValue').value;sync();draw()}
+$('applyBtn').onclick=apply;
+$('bgColor').oninput=e=>{snapshot();bg=e.target.value;draw();sync()};
+$('duplicateBtn').onclick=()=>{if(selected<0)return;snapshot();let o=JSON.parse(JSON.stringify(objects[selected]));o.x+=25;o.y+=25;objects.push(o);selected=objects.length-1;sync();draw();loadControls()};
+$('deleteBtn').onclick=()=>{if(selected<0)return;snapshot();objects.splice(selected,1);selected=-1;sync();draw()};
+function front(){if(selected<0)return;snapshot();let o=objects.splice(selected,1)[0];objects.push(o);selected=objects.length-1;sync();draw()}
+function down(){if(selected<=0)return;snapshot();let o=objects.splice(selected,1)[0];objects.unshift(o);selected=0;sync();draw()}
+$('frontBtn').onclick=$('frontBtn2').onclick=front;$('downBtn').onclick=down;
+$('undoBtn').onclick=()=>{if(!history.length)return;future.push(JSON.stringify({bg,objects}));restore(history.pop())};
+$('redoBtn').onclick=()=>{if(!future.length)return;history.push(JSON.stringify({bg,objects}));restore(future.pop())};
+$('newBtn').onclick=()=>{if(!confirm('Criar uma bandeira nova? O projeto atual continuará salvo se você já salvou.'))return;snapshot();bg='#ffffff';objects=[];selected=-1;sync();draw()};
+$('ratio').onchange=e=>{let [a,b]=e.target.value.split(':').map(Number),h=600,w=Math.round(h*a/b);canvas.width=w;canvas.height=h;$('dimensions').textContent=w+' × '+h;objects.forEach(o=>{o.x=Math.min(o.x,w);o.y=Math.min(o.y,h)});draw()};
+document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>{snapshot();objects=[];let p=b.dataset.preset;if(p==='tricolor')bg='#e9edf5';if(p==='vertical')bg='#f4f4f4';if(p==='sun')bg='#197a54';if(p==='cross')bg='#c43c4b';selected=-1;sync();draw()});
+function coords(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function localPoint(o,x,y){let dx=x-o.x,dy=y-o.y,a=-(o.rot||0)*Math.PI/180;return{x:dx*Math.cos(a)-dy*Math.sin(a),y:dx*Math.sin(a)+dy*Math.cos(a)}}
+function hit(x,y){for(let i=objects.length-1;i>=0;i--){let o=objects[i],q=localPoint(o,x,y);if(Math.abs(q.x)<=o.w/2+8&&Math.abs(q.y)<=o.h/2+8)return i}return -1}
+canvas.addEventListener('pointerdown',e=>{
+ let p=coords(e);
+ if(selected>=0){
+  let o=objects[selected],q=localPoint(o,p.x,p.y);
+  let handle=Math.hypot(q.x-o.w/2,q.y-o.h/2)<17;
+  let rotate=Math.hypot(q.x,q.y+o.h/2+30)<17;
+  if(handle){snapshot();drag={mode:'resize',startX:p.x,startY:p.y,w:o.w,h:o.h};canvas.setPointerCapture(e.pointerId);return}
+  if(rotate){snapshot();drag={mode:'rotate',startRot:o.rot||0};canvas.setPointerCapture(e.pointerId);return}
+ }
+ let i=hit(p.x,p.y);
+ if(i>=0){selected=i;drag={mode:'move',x:p.x-objects[i].x,y:p.y-objects[i].y};canvas.setPointerCapture(e.pointerId);sync();draw();loadControls()}
+ else{selected=-1;sync();draw()}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag||selected<0)return;
+ let p=coords(e),o=objects[selected];
+ if(drag.mode==='move'){o.x=p.x-drag.x;o.y=p.y-drag.y}
+ if(drag.mode==='resize'){
+  let q=localPoint(o,p.x,p.y);
+  o.w=Math.max(25,Math.abs(q.x)*2);o.h=Math.max(25,Math.abs(q.y)*2);
+  $('size').value=Math.min(500,o.w);
+ }
+ if(drag.mode==='rotate'){
+  let a=Math.atan2(p.y-o.y,p.x-o.x)*180/Math.PI;
+  o.rot=a+90;$('rotation').value=Math.max(-180,Math.min(180,o.rot));
+ }
+ draw()
+});
+canvas.addEventListener('pointerup',()=>{if(drag){drag=null;sync();loadControls()}});
+canvas.addEventListener('pointercancel',()=>{if(drag){drag=null;sync();draw()}});
+function exportImage(type){let out=document.createElement('canvas');out.width=canvas.width*2;out.height=canvas.height*2;let c=out.getContext('2d');draw(c,2);let a=document.createElement('a');a.download=($('projectName').value.trim()||'minha-bandeira')+'.'+type;a.href=out.toDataURL(type==='jpg'?'image/jpeg':'image/png',.95);a.click()}
+$('pngBtn').onclick=()=>exportImage('png');$('jpgBtn').onclick=()=>exportImage('jpg');
+$('saveBtn').onclick=()=>{localStorage.setItem('flagstudio_project',JSON.stringify({bg,objects,name:$('projectName').value,width:canvas.width,height:canvas.height}));$('status').textContent='Projeto salvo neste navegador.'};
+$('loadBtn').onclick=()=>{let s=localStorage.getItem('flagstudio_project');if(!s){alert('Nenhum projeto salvo neste navegador.');return}let d=JSON.parse(s);bg=d.bg;objects=d.objects;$('projectName').value=d.name||'Projeto';canvas.width=d.width||900;canvas.height=d.height||600;$('dimensions').textContent=canvas.width+' × '+canvas.height;selected=-1;sync();draw()};
+$('size').oninput=()=>{if(selected>=0){let o=objects[selected];o.w=Number($('size').value);if(o.type==='text')o.h=Math.max(40,o.w*.2);draw()}};
+$('rotation').oninput=()=>{if(selected>=0){objects[selected].rot=Number($('rotation').value);draw()}};
+$('color').oninput=()=>{if(selected>=0){objects[selected].color=$('color').value;draw()}};
+$('textValue').onchange=()=>{if(selected>=0&&objects[selected].type==='text'){objects[selected].text=$('textValue').value;draw();sync()}};
+snapshot();sync();draw();
+</script>
+</body></html>
